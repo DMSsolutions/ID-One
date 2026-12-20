@@ -7,7 +7,7 @@ export default defineConfig({
   base: './',
   plugins: [react()],
   build: {
-    outDir: 'dist',
+    outDir: 'docs',
     sourcemap: false,
     target: 'es2019',
   },

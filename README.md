@@ -13,7 +13,7 @@ Toutes les demandes de commande passent par **WhatsApp**. Le site ne comporte ni
 ```bash
 npm install     # installer les dépendances
 npm run dev     # lancer le serveur de développement (http://localhost:5173)
-npm run build   # générer le site de production dans /dist
+npm run build   # générer le site de production dans /docs
 npm run preview # prévisualiser le build de production
 ```
 
@@ -132,20 +132,22 @@ Le build utilise `base: './'` (chemins relatifs) : il fonctionne aussi bien sur 
 
 1. Poussez le projet sur GitHub.
 2. Sur [vercel.com](https://vercel.com) : **New Project** → importez le dépôt.
-3. Framework preset : **Vite** — Build command : `npm run build` — Output directory : `dist`.
+3. Framework preset : **Vite** — Build command : `npm run build` — Output directory : `docs`.
 4. Déployez.
 
 ### GitHub Pages
 
-Option A — automatique : le workflow [`deploy.yml`](.github/workflows/deploy.yml) est fourni. Dans **Settings → Pages**, choisissez la source **GitHub Actions**, puis poussez sur `main` : le site est publié automatiquement.
+Le build génère le site statique dans le dossier `docs/` (avec des chemins relatifs, compatibles avec un sous-dossier).
 
-Option B — manuelle :
+1. Générez le site : `npm run build` (écrit dans `docs/`).
+2. Committez et poussez le dossier `docs/` sur la branche `main`.
+3. Dans le dépôt : **Settings → Pages**.
+4. **Source** : *Deploy from a branch* — branche **`main`**, dossier **`/docs`**.
+5. Enregistrez. Le site est publié à `https://<utilisateur>.github.io/<dépôt>/`.
 
-```bash
-npm run build
-```
+> ⚠️ Ne pointez pas la source vers `/(root)` : la racine contient les sources (Vite/React), pas le site compilé — la page serait blanche.
 
-Publiez le contenu du dossier `dist/` sur la branche `gh-pages` (ou via une action dédiée).
+À chaque mise à jour : relancez `npm run build`, puis poussez le dossier `docs/`.
 
 ---
 
