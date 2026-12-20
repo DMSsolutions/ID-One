@@ -13,7 +13,7 @@ Toutes les demandes de commande passent par **WhatsApp**. Le site ne comporte ni
 ```bash
 npm install     # installer les dépendances
 npm run dev     # lancer le serveur de développement (http://localhost:5173)
-npm run build   # générer le site de production dans /docs
+npm run build   # compiler le site à la racine (index.html + assets/)
 npm run preview # prévisualiser le build de production
 ```
 
@@ -21,7 +21,7 @@ npm run preview # prévisualiser le build de production
 
 ## 2. ⚙️ Configuration centralisée
 
-**Un seul fichier à modifier : [`src/config/site.ts`](src/config/site.ts).**
+**Un seul fichier à modifier : [`app/src/config/site.ts`](app/src/config/site.ts).**
 
 ### 2.1 Numéro WhatsApp — ⚠️ à configurer en premier
 
@@ -105,10 +105,10 @@ Ajoutez ou retirez simplement des entrées pour faire évoluer la section.
 
 ## 3. Modifier les visuels
 
-- **Cartes NFC (recto/verso)** : [`src/components/CardVisual.tsx`](src/components/CardVisual.tsx) — couleurs, puce, reflets, ondes NFC.
-- **Badges et porte-clés** : [`src/components/ComingSoon.tsx`](src/components/ComingSoon.tsx).
-- **Maquette de smartphone** : [`src/components/PhoneMock.tsx`](src/components/PhoneMock.tsx).
-- **Logo typographique ID ONE** : [`src/components/Logo.tsx`](src/components/Logo.tsx).
+- **Cartes NFC (recto/verso)** : [`app/src/components/CardVisual.tsx`](app/src/components/CardVisual.tsx) — couleurs, puce, reflets, ondes NFC.
+- **Badges et porte-clés** : [`app/src/components/ComingSoon.tsx`](app/src/components/ComingSoon.tsx).
+- **Maquette de smartphone** : [`app/src/components/PhoneMock.tsx`](app/src/components/PhoneMock.tsx).
+- **Logo typographique ID ONE** : [`app/src/components/Logo.tsx`](app/src/components/Logo.tsx).
 - **Couleurs de la charte graphique** : [`tailwind.config.js`](tailwind.config.js) (palette `cocoa`, `cream`, `beige`, `ink`).
 
 ---
@@ -116,7 +116,7 @@ Ajoutez ou retirez simplement des entrées pour faire évoluer la section.
 ## 4. Comment fonctionne la commande
 
 1. Le visiteur remplit le formulaire (ou clique sur « Choisir cette carte » / « Je veux une carte comme celle-ci », qui pré-remplit le modèle ou le métier).
-2. À l'envoi, un message WhatsApp structuré est généré dans [`src/lib/whatsapp.ts`](src/lib/whatsapp.ts).
+2. À l'envoi, un message WhatsApp structuré est généré dans [`app/src/lib/whatsapp.ts`](app/src/lib/whatsapp.ts).
 3. WhatsApp s'ouvre avec le message pré-rempli : **le client peut le relire et le modifier avant de l'envoyer**.
 4. Le tarif final et les modalités sont confirmés manuellement dans la conversation.
 
@@ -126,28 +126,24 @@ Aucune donnée n'est enregistrée par le site. Les logos et visuels sont demand�
 
 ## 5. Déploiement
 
-Le build utilise `base: './'` (chemins relatifs) : il fonctionne aussi bien sur Vercel que sur GitHub Pages, y compris dans un sous-dossier.
+Les **sources** de l'application sont dans `app/`. Le build (`npm run build`) est généré **à la racine du dépôt** (`index.html` + `assets/`) avec des chemins relatifs (`base: './'`), afin que GitHub Pages puisse servir le site directement depuis la racine de la branche `main`.
+
+### GitHub Pages — source : `main` /(root)
+
+1. Générez le site : `npm run build` (écrit `index.html` et `assets/` à la racine).
+2. Committez et poussez sur `main`.
+3. Dans le dépôt : **Settings → Pages**.
+4. **Source** : *Deploy from a branch* — branche **`main`**, dossier **`/(root)`**.
+5. Enregistrez. Le site est publié à `https://<utilisateur>.github.io/<dépôt>/`.
+
+À chaque mise à jour : `npm run build`, puis committez `index.html` et `assets/`.
 
 ### Vercel
 
 1. Poussez le projet sur GitHub.
-2. Sur [vercel.com](https://vercel.com) : **New Project** → importez le dépôt.
-3. Framework preset : **Vite** — Build command : `npm run build` — Output directory : `docs`.
+2. Sur [vercel.com](https://vercel.com) : **New Project** → importez le dépôt, puis réglez **Root Directory** sur `app`.
+3. Build command : `npm run build` (depuis `app/`, sortie à la racine du dépôt).
 4. Déployez.
-
-### GitHub Pages
-
-Le build génère le site statique dans le dossier `docs/` (avec des chemins relatifs, compatibles avec un sous-dossier).
-
-1. Générez le site : `npm run build` (écrit dans `docs/`).
-2. Committez et poussez le dossier `docs/` sur la branche `main`.
-3. Dans le dépôt : **Settings → Pages**.
-4. **Source** : *Deploy from a branch* — branche **`main`**, dossier **`/docs`**.
-5. Enregistrez. Le site est publié à `https://<utilisateur>.github.io/<dépôt>/`.
-
-> ⚠️ Ne pointez pas la source vers `/(root)` : la racine contient les sources (Vite/React), pas le site compilé — la page serait blanche.
-
-À chaque mise à jour : relancez `npm run build`, puis poussez le dossier `docs/`.
 
 ---
 
@@ -165,15 +161,21 @@ Le build génère le site statique dans le dossier `docs/` (avec des chemins rel
 ## 7. Structure du projet
 
 ```
-src/
-├─ config/site.ts          # ⚙️ toute la configuration (numéro, prix, modèles, couleurs, FAQ…)
-├─ lib/
-│  ├─ whatsapp.ts          # construction du message + URL wa.me
-│  └─ format.ts            # affichage des prix (« Sur devis »)
-├─ components/
-│  ├─ Navbar.tsx  Hero.tsx  HowItWorks.tsx  Cards.tsx  ComingSoon.tsx  Metiers.tsx
-│  ├─ OrderForm.tsx  Advantages.tsx  Faq.tsx  FinalCta.tsx  Footer.tsx
-│  ├─ CardVisual.tsx  PhoneMock.tsx  Logo.tsx  Icon.tsx  Reveal.tsx
-│  └─ WhatsAppFloat.tsx
-└─ App.tsx
+index.html               # site compilé (généré par le build — ne pas éditer)
+assets/                  # JS/CSS compilés (générés)
+vite.config.ts  tailwind.config.js  tsconfig.json  postcss.config.js  package.json
+
+app/                     # sources de l'application
+├─ index.html            # point d'entrée (source)
+└─ src/
+   ├─ config/site.ts     # ⚙️ toute la configuration (numéro, prix, modèles, couleurs, FAQ…)
+   ├─ lib/
+   │  ├─ whatsapp.ts     # construction du message + URL wa.me
+   │  └─ format.ts       # affichage des prix (« Sur devis »)
+   ├─ components/
+   │  ├─ Navbar.tsx  Hero.tsx  HowItWorks.tsx  Cards.tsx  ComingSoon.tsx  Metiers.tsx
+   │  ├─ OrderForm.tsx  Advantages.tsx  Faq.tsx  FinalCta.tsx  Footer.tsx
+   │  ├─ CardVisual.tsx  PhoneMock.tsx  Logo.tsx  Icon.tsx  Reveal.tsx
+   │  └─ WhatsAppFloat.tsx
+   └─ App.tsx
 ```

@@ -1,13 +1,16 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// `base: './'` produit des chemins relatifs dans le build.
-// Le site fonctionne ainsi aussi bien sur Vercel que sur GitHub Pages (sous-dossier).
+// Les sources de l'application vivent dans `app/`.
+// Le build est généré à la RACINE du dépôt (index.html + assets/) pour que
+// GitHub Pages serve le site directement depuis la racine de la branche `main`.
 export default defineConfig({
+  root: 'app',
   base: './',
   plugins: [react()],
   build: {
-    outDir: 'docs',
+    outDir: '..',
+    emptyOutDir: false,
     sourcemap: false,
     target: 'es2019',
   },
