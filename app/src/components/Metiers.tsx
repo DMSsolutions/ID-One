@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { metiersConfig } from '../config/site'
-import { NfcCard } from './CardVisual'
+import { MetierCardShowcase } from './MetierCard'
 import { PhoneMock } from './PhoneMock'
 import { Icon } from './Icon'
 import { Reveal } from './Reveal'
@@ -29,6 +29,11 @@ export function Metiers({ onSelect }: MetiersProps) {
             Sélectionnez votre secteur d’activité et découvrez un exemple de carte
             physique et de profil numérique. Les profils présentés sont des
             démonstrations fictives.
+          </p>
+          <p className="mt-3 text-xs leading-relaxed text-ink/45">
+            Les rendus de matière et de finition (métal, holographie, verre,
+            gravure, bois) sont des concepts visuels. Les options réellement
+            disponibles sont confirmées avec vous à la commande.
           </p>
         </Reveal>
 
@@ -77,26 +82,15 @@ export function Metiers({ onSelect }: MetiersProps) {
                 transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                 className="grid items-center gap-10 p-6 sm:p-9 lg:grid-cols-2 lg:gap-14"
               >
-                {/* Carte physique */}
-                <div className="relative mx-auto w-full max-w-[380px]">
-                  <div className="relative">
-                    <NfcCard
-                      variant={active.cardVariant}
-                      accent={active.accent}
-                      name={active.profile.name}
-                      role={active.profile.role}
-                    />
-                    <div className="absolute -bottom-2 -right-2 w-[44%] rotate-6 drop-shadow-xl">
-                      <NfcCard
-                        variant={active.cardVariant}
-                        accent={active.accent}
-                        back
-                        compact
-                      />
-                    </div>
-                  </div>
+                {/* Carte physique (recto + verso, mise en scène studio) */}
+                <div className="relative mx-auto w-full max-w-[400px] px-2 pt-2">
+                  <MetierCardShowcase
+                    metierId={active.id}
+                    name={active.profile.name}
+                    role={active.profile.role}
+                  />
 
-                  <div className="mt-8 flex items-center gap-3">
+                  <div className="mt-12 flex items-center gap-3">
                     <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-ink/10 bg-cream/70 text-cocoa-600">
                       <Icon name={active.icon} className="h-5 w-5" />
                     </div>
